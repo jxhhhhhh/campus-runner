@@ -1,0 +1,68 @@
+@startuml 校园跑腿系统-实体层类图
+!theme plain
+
+title 【实体层】Entity Layer
+
+' 抽象基类
+abstract class BaseEntity {
+  - id: Integer
+  - createTime: LocalDateTime
+  + getId(): Integer
+  + setId(id: Integer): void
+  + formatTime(time: LocalDateTime): String
+}
+
+' 用户实体
+class User {
+  - username: String
+  - password: String
+  - phone: String
+  + User()
+  + User(username, password, phone)
+  + hashPassword(pwd): String
+  + verifyPwd(raw): boolean
+  + toDict(): Map<String, Object>
+}
+
+' 订单实体
+class Order {
+  - userId: Integer
+  - runnerId: Integer
+  - title: String
+  - description: String
+  - reward: BigDecimal
+  - status: String
+  - completeTime: LocalDateTime
+  + STATUS_PENDING: String
+  + STATUS_ACCEPTED: String
+  + STATUS_COMPLETED: String
+  + Order(userId, title, description, reward)
+  + accept(runnerId): void
+  + complete(): void
+  + toDict(): Map<String, Object>
+}
+
+' 评价实体
+class Review {
+  - orderId: Integer
+  - userId: Integer
+  - rating: Integer
+  - comment: String
+  + MIN_RATING: int
+  + MAX_RATING: int
+  + Review(orderId, userId, rating, comment)
+  + isValidRating(rating): boolean
+  + toDict(): Map<String, Object>
+}
+
+' 继承关系
+BaseEntity <|-- User : <<extends>>
+BaseEntity <|-- Order : <<extends>>
+BaseEntity <|-- Review : <<extends>>
+
+note bottom of BaseEntity
+  所有实体类的基类，提供
+  统一的ID和创建时间属性
+end note
+
+@enduml

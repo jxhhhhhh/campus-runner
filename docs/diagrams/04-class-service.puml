@@ -1,0 +1,60 @@
+@startuml 校园跑腿系统-业务层类图
+!theme plain
+
+title 【业务层】Service Layer
+
+' 用户服务
+class UserService {
+  - userDAO: UserDAO
+  + register(params: Map): Map<String, Object>
+  + login(params: Map): Map<String, Object>
+  + getById(id: Integer): Map<String, Object>
+}
+
+' 订单服务
+class OrderService {
+  - orderDAO: OrderDAO
+  - userDAO: UserDAO
+  + publish(params: Map): Map<String, Object>
+  + accept(orderId: Integer, params: Map): Map<String, Object>
+  + complete(orderId: Integer): Map<String, Object>
+  + getById(id: Integer): Map<String, Object>
+}
+
+' 评价服务
+class ReviewService {
+  - reviewDAO: ReviewDAO
+  - orderDAO: OrderDAO
+  - userDAO: UserDAO
+  + publish(params: Map): Map<String, Object>
+  + getByOrderId(orderId: Integer): Map<String, Object>
+}
+
+' 服务工厂
+class ServiceFactory {
+  + getUserService(): UserService
+  + getOrderService(): OrderService
+  + getReviewService(): ReviewService
+}
+
+' 聚合关系 (组合)
+UserService *-- UserDAO : contains
+OrderService *-- OrderDAO : contains
+OrderService *-- UserDAO : contains
+ReviewService *-- ReviewDAO : contains
+ReviewService *-- OrderDAO : contains
+ReviewService *-- UserDAO : contains
+
+' 关联关系
+ServiceFactory --> UserService : creates
+ServiceFactory --> OrderService : creates
+ServiceFactory --> ReviewService : creates
+
+note bottom of UserService
+  用户管理业务逻辑：
+  - 注册验证
+  - 登录认证
+  - 用户信息管理
+end note
+
+@enduml

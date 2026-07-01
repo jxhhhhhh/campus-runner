@@ -1,0 +1,94 @@
+@startuml 校园跑腿系统-组件图
+!theme plain
+
+title 校园跑腿系统 - 组件图
+
+package "用户管理构件" <<User Management>> {
+  interface "IUserService" as IU
+  interface "IUserDAO" as IUD
+  component "UserController" as UC
+  component "UserService" as US
+  component "UserDAO" as UDAO
+  component "User" as U
+  
+  UC -up- IU
+  IU -up- US
+  IUD -up- UDAO
+  US -down- IUD
+  UDAO -down- U
+}
+
+package "订单管理构件" <<Order Management>> {
+  interface "IOrderService" as IO
+  interface "IOrderDAO" as IOD
+  interface "IUserDAO" as IUD2
+  component "OrderController" as OC
+  component "OrderService" as OS
+  component "OrderDAO" as ODAO
+  component "Order" as O
+  
+  OC -up- IO
+  IO -up- OS
+  IOD -up- ODAO
+  IUD2 -up- UDAO
+  OS -down- IOD
+  OS -down- IUD2
+  ODAO -down- O
+}
+
+package "评价管理构件" <<Review Management>> {
+  interface "IReviewService" as IR
+  interface "IReviewDAO" as IRD
+  component "ReviewController" as RC
+  component "ReviewService" as RS
+  component "ReviewDAO" as RDAO
+  component "Review" as R
+  
+  RC -up- IR
+  IR -up- RS
+  IRD -up- RDAO
+  RS -down- IRD
+  RDAO -down- R
+}
+
+package "持久化构件" <<Persistence>> {
+  interface "IDBConnection" as IDB
+  interface "IDAOFactory" as IDF
+  component "DBConnectionPool" as DBP
+  component "DatabaseConfig" as DBC
+  component "DAOFactory" as DAOF
+  
+  DBP -up- IDB
+  DAOF -up- IDF
+  IDF -up- UDAO
+  IDF -up- ODAO
+  IDF -up- RDAO
+  DBP -down- DBC
+}
+
+package "实体构件" <<Entity>> {
+  component "BaseEntity" as BE
+  component "User" as U2
+  component "Order" as O2
+  component "Review" as R2
+  
+  U2 -up- BE
+  O2 -up- BE
+  R2 -up- BE
+}
+
+DAOFactory ..> UserDAO
+DAOFactory ..> OrderDAO
+DAOFactory ..> ReviewDAO
+
+note bottom of DBP
+  提供数据库连接
+  管理连接池
+end note
+
+note bottom of DAOFactory
+  创建DAO实例
+  提供DAO访问点
+end note
+
+@enduml

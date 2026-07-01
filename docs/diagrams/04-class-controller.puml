@@ -1,0 +1,47 @@
+@startuml 校园跑腿系统-控制层类图
+!theme plain
+
+title 【控制层】Controller Layer
+
+' 用户控制器
+class UserController {
+  - service: UserService
+  + register(params: Map): Map<String, Object>
+  + login(params: Map): Map<String, Object>
+  + getInfo(userId: Integer): Map<String, Object>
+  + update(userId: Integer, params: Map): Map<String, Object>
+}
+
+' 订单控制器
+class OrderController {
+  - orderService: OrderService
+  + publish(params: Map): Map<String, Object>
+  + accept(orderId: Integer, params: Map): Map<String, Object>
+  + complete(orderId: Integer): Map<String, Object>
+  + getInfo(orderId: Integer): Map<String, Object>
+  + getUserOrders(userId: Integer): Map<String, Object>
+  + getPendingOrders(): Map<String, Object>
+}
+
+' 评价控制器
+class ReviewController {
+  - service: ReviewService
+  + publish(params: Map): Map<String, Object>
+  + getByOrder(orderId: Integer): Map<String, Object>
+  + getUserReviews(userId: Integer): Map<String, Object>
+}
+
+' 关联关系
+UserController --> UserService : uses
+OrderController --> OrderService : uses
+ReviewController --> ReviewService : uses
+
+note bottom of UserController
+  用户接口控制：
+  - 接收用户请求
+  - 参数校验
+  - 调用Service层
+  - 返回响应结果
+end note
+
+@enduml

@@ -1,0 +1,61 @@
+@startuml 校园跑腿系统-ER图
+!theme plain
+
+title 校园跑腿系统 - ER图
+
+entity "用户表\nuser" as user {
+  * id: INT (PK)
+  --
+  * username: VARCHAR(50)
+  * password: VARCHAR(100)
+  phone: VARCHAR(20)
+  create_time: DATETIME
+}
+
+entity "订单表\norder" as order {
+  * id: INT (PK)
+  --
+  * user_id: INT (FK)
+  runner_id: INT (FK)
+  * title: VARCHAR(100)
+  description: TEXT
+  * reward: DECIMAL(10,2)
+  * status: VARCHAR(20)
+  create_time: DATETIME
+  complete_time: DATETIME
+}
+
+entity "评价表\nreview" as review {
+  * id: INT (PK)
+  --
+  * order_id: INT (FK)
+  * user_id: INT (FK)
+  * rating: INT
+  comment: TEXT
+  create_time: DATETIME
+}
+
+user ||--o{ order : "发布订单\n(1:N)"
+user ||--o{ order : "接单\n(1:N)"
+order ||--|| review : "订单评价\n(1:1)"
+user ||--o{ review : "发布评价\n(1:N)"
+
+note bottom of user
+  用户实体
+  - 普通用户：发布订单
+  - 跑腿用户：接单
+end note
+
+note bottom of order
+  订单实体
+  - status: PENDING/ACCEPTED/COMPLETED/CANCELLED
+  - 流转：发布→接单→完成
+end note
+
+note bottom of review
+  评价实体
+  - rating: 1-5分
+  - 每个订单只能有一个评价
+end note
+
+@enduml

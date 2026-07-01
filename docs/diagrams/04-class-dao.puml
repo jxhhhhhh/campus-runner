@@ -1,0 +1,68 @@
+@startuml 校园跑腿系统-数据访问层类图
+!theme plain
+
+title 【数据访问层】DAO Layer
+
+' 抽象基类
+abstract class BaseDAO<T> {
+  # pool: DBConnectionPool
+  + BaseDAO(pool: DBConnectionPool)
+  # getConn(): Connection
+  # close(conn, pstmt, rs): void
+  ~ mapRow(rs: ResultSet): T
+}
+
+' 用户DAO
+class UserDAO {
+  + UserDAO(pool: DBConnectionPool)
+  + insert(u: User): boolean
+  + findById(id: Integer): User
+  + findByUsername(username: String): User
+  + update(u: User): boolean
+}
+
+' 订单DAO
+class OrderDAO {
+  + OrderDAO(pool: DBConnectionPool)
+  + insert(o: Order): boolean
+  + findById(id: Integer): Order
+  + update(o: Order): boolean
+  + findByUserId(userId: Integer): List<Order>
+  + findByStatus(status: String): List<Order>
+}
+
+' 评价DAO
+class ReviewDAO {
+  + ReviewDAO(pool: DBConnectionPool)
+  + insert(r: Review): boolean
+  + findByOrderId(orderId: Integer): Review
+  + findByUserId(userId: Integer): List<Review>
+}
+
+' DAO工厂
+class DAOFactory {
+  - userDAO: UserDAO
+  - orderDAO: OrderDAO
+  - reviewDAO: ReviewDAO
+  + init(pool: DBConnectionPool): void
+  + getUserDAO(): UserDAO
+  + getOrderDAO(): OrderDAO
+  + getReviewDAO(): ReviewDAO
+}
+
+' 继承关系
+BaseDAO <|-- UserDAO : <<extends>>
+BaseDAO <|-- OrderDAO : <<extends>>
+BaseDAO <|-- ReviewDAO : <<extends>>
+
+' 关联关系
+DAOFactory --> UserDAO : creates
+DAOFactory --> OrderDAO : creates
+DAOFactory --> ReviewDAO : creates
+
+note bottom of BaseDAO
+  所有DAO类的基类，提供
+  统一的数据库连接管理
+end note
+
+@enduml

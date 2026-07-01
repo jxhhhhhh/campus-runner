@@ -1,0 +1,178 @@
+@startuml 校园跑腿系统-类图
+!theme plain
+
+title 校园跑腿系统 - MVC分层类图
+
+' ==================== 实体层 (Entity) ====================
+package "【实体层】Entity" #LightBlue {
+  abstract class BaseEntity {
+    - id: Integer
+    - createTime: LocalDateTime
+    + getId(): Integer
+    + setId(id: Integer): void
+    + formatTime(time: LocalDateTime): String
+  }
+  
+  class User {
+    - username: String
+    - password: String
+    - phone: String
+    + User()
+    + User(username, password, phone)
+    + hashPassword(pwd): String
+    + verifyPwd(raw): boolean
+    + toDict(): Map<String, Object>
+  }
+  
+  class Order {
+    - userId: Integer
+    - runnerId: Integer
+    - title: String
+    - description: String
+    - reward: BigDecimal
+    - status: String
+    - completeTime: LocalDateTime
+    + STATUS_PENDING: String
+    + STATUS_ACCEPTED: String
+    + STATUS_COMPLETED: String
+    + accept(runnerId): void
+    + complete(): void
+    + toDict(): Map<String, Object>
+  }
+  
+  class Review {
+    - orderId: Integer
+    - userId: Integer
+    - rating: Integer
+    - comment: String
+    + MIN_RATING: int
+    + MAX_RATING: int
+    + Review(orderId, userId, rating, comment)
+    + isValidRating(rating): boolean
+    + toDict(): Map<String, Object>
+  }
+}
+
+' ==================== 数据访问层 (DAO) ====================
+package "【数据访问层】DAO" #LightGreen {
+  abstract class BaseDAO<T> {
+    # pool: DBConnectionPool
+    + BaseDAO(pool: DBConnectionPool)
+    # getConn(): Connection
+    ~ mapRow(rs: ResultSet): T
+  }
+  
+  class UserDAO {
+    + UserDAO(pool: DBConnectionPool)
+    + insert(u: User): boolean
+    + findById(id: Integer): User
+    + findByUsername(username: String): User
+    + update(u: User): boolean
+  }
+  
+  class OrderDAO {
+    + OrderDAO(pool: DBConnectionPool)
+    + insert(o: Order): boolean
+    + findById(id: Integer): Order
+    + update(o: Order): boolean
+    + findByUserId(userId: Integer): List<Order>
+    + findByStatus(status: String): List<Order>
+  }
+  
+  class ReviewDAO {
+    + ReviewDAO(pool: DBConnectionPool)
+    + insert(r: Review): boolean
+    + findByOrderId(orderId: Integer): Review
+    + findByUserId(userId: Integer): List<Review>
+  }
+}
+
+' ==================== 业务层 (Service) ====================
+package "【业务层】Service" #LightYellow {
+  class UserService {
+    - userDAO: UserDAO
+    + register(params: Map): Map<String, Object>
+    + login(params: Map): Map<String, Object>
+    + getById(id: Integer): Map<String, Object>
+  }
+  
+  class OrderService {
+    - orderDAO: OrderDAO
+    - userDAO: UserDAO
+    + publish(params: Map): Map<String, Object>
+    + accept(orderId: Integer, params: Map): Map<String, Object>
+    + complete(orderId: Integer): Map<String, Object>
+    + getById(id: Integer): Map<String, Object>
+  }
+  
+  class ReviewService {
+    - reviewDAO: ReviewDAO
+    - orderDAO: OrderDAO
+    - userDAO: UserDAO
+    + publish(params: Map): Map<String, Object>
+    + getByOrderId(orderId: Integer): Map<String, Object>
+  }
+}
+
+' ==================== 控制层 (Controller) ====================
+package "【控制层】Controller" #Pink {
+  class UserController {
+    - service: UserService
+    + register(params: Map): Map<String, Object>
+    + login(params: Map): Map<String, Object>
+    + getInfo(userId: Integer): Map<String, Object>
+  }
+  
+  class OrderController {
+    - orderService: OrderService
+    + publish(params: Map): Map<String, Object>
+    + accept(orderId: Integer, params: Map): Map<String, Object>
+    + complete(orderId: Integer): Map<String, Object>
+    + getInfo(orderId: Integer): Map<String, Object>
+  }
+  
+  class ReviewController {
+    - service: ReviewService
+    + publish(params: Map): Map<String, Object>
+    + getByOrder(orderId: Integer): Map<String, Object>
+  }
+}
+
+' ==================== 关系标注 ====================
+
+' 【继承关系】- 泛化 (Generalization)
+BaseEntity <|-- User : <<extends>>
+BaseEntity <|-- Order : <<extends>>
+BaseEntity <|-- Review : <<extends>>
+BaseDAO <|-- UserDAO : <<extends>>
+BaseDAO <|-- OrderDAO : <<extends>>
+BaseDAO <|-- ReviewDAO : <<extends>>
+
+' 【关联关系】- 单向关联 (Association)
+UserController --> UserService : uses
+OrderController --> OrderService : uses
+ReviewController --> ReviewService : uses
+
+' 【聚合关系】- 组合聚合 (Composition)
+UserService *-- UserDAO : contains
+OrderService *-- OrderDAO : contains
+OrderService *-- UserDAO : contains
+ReviewService *-- ReviewDAO : contains
+ReviewService *-- OrderDAO : contains
+ReviewService *-- UserDAO : contains
+
+' 【依赖关系】- 使用依赖 (Dependency)
+UserDAO ..> User : maps
+OrderDAO ..> Order : maps
+ReviewDAO ..> Review : maps
+
+UserService ..> User : creates
+OrderService ..> Order : creates
+ReviewService ..> Review : creates
+
+' 【依赖关系】- 方法参数依赖
+UserController ..> Map : uses
+OrderController ..> Map : uses
+ReviewController ..> Map : uses
+
+@enduml
